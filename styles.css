@@ -150,6 +150,22 @@ body {
   color: var(--color-text);
 }
 
+.post__body a {
+  color: inherit;
+}
+
+.post__body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.post ul,
+.post ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
 .posts__status {
   margin: 0;
   color: var(--color-text);
