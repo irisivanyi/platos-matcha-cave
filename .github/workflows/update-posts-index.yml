@@ -1,0 +1,33 @@
+name: Update posts index
+
+on:
+  push:
+    paths:
+      - "posts/**"
+      - "scripts/build-posts-index.py"
+      - ".github/workflows/update-posts-index.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  index:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild posts/index.json
+        run: python3 scripts/build-posts-index.py
+
+      - name: Commit index if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts/index.json
+          if git diff --cached --quiet; then
+            echo "posts/index.json already up to date"
+            exit 0
+          fi
+          git commit -m "Update posts index"
+          git push

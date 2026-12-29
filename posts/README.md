@@ -1,0 +1,45 @@
+# Posts
+
+Each post is one markdown file in this folder.
+
+## Filename
+
+`YYYY-MM-DD-slug.md`
+
+Example: `2026-12-15-the-idea-that-love.md`
+
+Use the post date and a short lowercase slug. Letters, numbers, and hyphens only.
+
+## Front matter
+
+```md
+---
+title: "a short title"
+date: "2026-12-15"
+---
+
+Post body starts here.
+```
+
+Required fields:
+
+- `title` — used as metadata. The site currently shows the date and body, matching the previous design.
+- `date` — `YYYY-MM-DD`, or a full ISO-8601 timestamp such as `2026-12-15T18:35:30.971Z`.
+
+The body is markdown. Plain paragraphs are enough. Single line breaks stay visible.
+
+Supported markdown:
+
+- paragraphs and line breaks
+- **bold** and *italic*
+- [links](https://example.com)
+- lists
+- images, using a path relative to the site root, for example `![caption](posts/images/photo.jpg)`
+
+Put image files in `posts/images/`.
+
+## Publishing
+
+Add the `.md` file and commit it. A GitHub Action rebuilds `posts/index.json` on push, so the new post appears on the site without a manual manifest edit.
+
+Posts are shown newest first.
