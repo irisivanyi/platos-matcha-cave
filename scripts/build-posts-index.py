@@ -1,39 +1,67 @@
 #!/usr/bin/env python3
-"""Rebuild posts/index.json from markdown files in posts/."""
+"""Rebuild posts/index.json from markdown files in posts/.
+
+The index embeds each post's title, date, and body so the site can render
+from a single request. Markdown files remain the source of truth.
+"""
 
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = ROOT / "posts"
 INDEX_PATH = POSTS_DIR / "index.json"
-FRONT_MATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n?", re.DOTALL)
 
 
-def parse_front_matter(text: str) -> dict[str, str]:
-    match = FRONT_MATTER_RE.match(text)
-    if not match:
-        return {}
+def parse_scalar(value: str) -> str:
+    trimmed = value.strip()
+    if len(trimmed) >= 2 and trimmed[0] == trimmed[-1] == '"':
+        try:
+            parsed = json.loads(trimmed)
+            return str(parsed)
+        except json.JSONDecodeError:
+            return trimmed[1:-1]
+    if len(trimmed) >= 2 and trimmed[0] == trimmed[-1] == "'":
+        return trimmed[1:-1]
+    return trimmed
+
+
+def parse_post(text: str) -> tuple[dict[str, str], str]:
+    """Match the front-matter parsing previously done in main.js."""
+    raw = text[1:] if text.startswith("\ufeff") else text
+    if not raw.startswith("---"):
+        return {}, raw
+
+    end = raw.find("\n---", 3)
+    if end == -1:
+        return {}, raw
+
+    header = raw[3:end]
+    if header.startswith("\r\n"):
+        header = header[2:]
+    elif header.startswith("\n"):
+        header = header[1:]
+
+    body = raw[end + 4 :]
+    if body.startswith("\r\n"):
+        body = body[2:]
+    elif body.startswith("\n"):
+        body = body[1:]
+    if body.startswith("\r\n"):
+        body = body[2:]
+    elif body.startswith("\n"):
+        body = body[1:]
+
     meta: dict[str, str] = {}
-    for raw_line in match.group(1).splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or ":" not in line:
+    for line in header.splitlines():
+        trimmed = line.strip()
+        if not trimmed or trimmed.startswith("#") or ":" not in trimmed:
             continue
-        key, value = line.split(":", 1)
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
-            if value[0] == '"':
-                try:
-                    value = json.loads(value)
-                except json.JSONDecodeError:
-                    value = value[1:-1]
-            else:
-                value = value[1:-1]
-        meta[key.strip()] = str(value)
-    return meta
+        key, value = trimmed.split(":", 1)
+        meta[key.strip()] = parse_scalar(value)
+    return meta, body
 
 
 def sort_key(item: dict[str, str]) -> tuple:
@@ -48,12 +76,13 @@ def main() -> None:
         if path.name.lower() == "readme.md":
             continue
         text = path.read_text(encoding="utf-8")
-        meta = parse_front_matter(text)
+        meta, body = parse_post(text)
         posts.append(
             {
                 "file": path.name,
                 "title": meta.get("title") or path.stem,
                 "date": meta.get("date") or "",
+                "body": body,
             }
         )
 

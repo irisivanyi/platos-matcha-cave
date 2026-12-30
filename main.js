@@ -225,6 +225,15 @@ async function loadPosts() {
 
   for (const entry of entries) {
     const file = typeof entry === 'string' ? entry : entry.file;
+    if (entry && typeof entry === 'object' && typeof entry.body === 'string') {
+      posts.push({
+        file: file || '',
+        title: entry.title || '',
+        date: entry.date || '',
+        body: entry.body,
+      });
+      continue;
+    }
     if (!file) continue;
     const raw = await fetchText(`posts/${file}`);
     const parsed = parseFrontMatter(raw);
