@@ -43,3 +43,17 @@ Put image files in `posts/images/`.
 Add the `.md` file and commit it. A GitHub Action rebuilds `posts/index.json` on push, so the new post appears on the site without a manual manifest edit.
 
 Posts are shown newest first.
+
+## Apple Notes ledger
+
+`posts/notes-imported.json` maps each imported Apple Note id to its post filename:
+
+```json
+{
+  "x-coredata://…/ICNote/p1686": "2026-12-30-example-slug.md"
+}
+```
+
+Future publishing runs check this ledger and skip notes that are already posted. After adding a post from Apple Notes, add the note id and filename to the ledger in the same commit.
+
+The index builder only reads markdown posts. It ignores `notes-imported.json` and `index.json`.
