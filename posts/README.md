@@ -40,7 +40,7 @@ Put image files in `posts/images/`.
 
 ## Publishing
 
-Add the `.md` file and commit it. A GitHub Action rebuilds `posts/index.json` on push, so the new post appears on the site without a manual manifest edit.
+Add the `.md` file and commit it. A GitHub Action rebuilds `posts/index.json` on push, embedding each post's title, date, and body so the site can render from that one file. Markdown files stay the source of truth.
 
 Posts are shown newest first.
 
