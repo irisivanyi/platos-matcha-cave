@@ -42,6 +42,8 @@ def sort_key(item: dict[str, str]) -> tuple:
 
 def main() -> None:
     posts = []
+    # Only markdown posts belong in the index. Ignore README.md, index.json,
+    # and notes-imported.json (the Apple Notes ledger).
     for path in sorted(POSTS_DIR.glob("*.md")):
         if path.name.lower() == "readme.md":
             continue
